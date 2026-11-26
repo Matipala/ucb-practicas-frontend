@@ -1,0 +1,86 @@
+<section class="hero">
+  <p class="eyebrow">Avance del proyecto · Etapa 0</p>
+  <h1>Gestión integral de las prácticas preprofesionales</h1>
+  <p class="lead">
+    Plataforma multicarrera para registrar, acompañar y evaluar las prácticas de todas las
+    carreras de la UCB Santa Cruz, con reglas y requisitos configurables por carrera.
+  </p>
+  <div class="stack" aria-label="Tecnologías del proyecto">
+    <span class="pill">Angular 21</span>
+    <span class="pill">ASP.NET Core</span>
+    <span class="pill">PostgreSQL 16</span>
+    <span class="pill">Monolito modular</span>
+  </div>
+</section>
+
+<section class="grid">
+  <mat-card appearance="outlined" class="status-card">
+    <mat-card-header>
+      <mat-card-title>Estado del sistema</mat-card-title>
+      <mat-card-subtitle>Verificación en tiempo real de la API y la base de datos</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (loading()) {
+        <div class="status-line">
+          <mat-spinner [diameter]="20" />
+          <span>Verificando servicios…</span>
+        </div>
+      } @else if (error(); as message) {
+        <div class="status-line error" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ message }}</span>
+        </div>
+      } @else if (health(); as status) {
+        <div class="checks">
+          <div class="check">
+            <mat-icon class="ok">check_circle</mat-icon>
+            <div>
+              <strong>API REST</strong>
+              <small>Operativa · {{ status.totalDurationMs }} ms</small>
+            </div>
+          </div>
+
+          @for (check of status.checks; track check.name) {
+            <div class="check">
+              <mat-icon [class.ok]="check.status === 'Healthy'">
+                {{ check.status === 'Healthy' ? 'check_circle' : 'error' }}
+              </mat-icon>
+              <div>
+                <strong>{{ check.name === 'postgresql' ? 'PostgreSQL' : check.name }}</strong>
+                <small>
+                  {{ check.status === 'Healthy' ? 'Operativo' : check.status }} ·
+                  {{ check.durationMs }} ms
+                </small>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <button matButton (click)="refresh()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Verificar de nuevo
+      </button>
+    </mat-card-actions>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Alcance de la primera etapa</mat-card-title>
+      <mat-card-subtitle>Entrega del 25 % — 19 de diciembre de 2026</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <ul class="roadmap">
+        <li class="done">Estructura del frontend, backend y PostgreSQL</li>
+        <li>Autenticación y control de acceso por rol y carrera</li>
+        <li>Usuarios, roles y registro de carreras</li>
+        <li>Configuración multicarrera: requisitos y documentos</li>
+        <li>Registro y consulta de prácticas</li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</section>

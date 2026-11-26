@@ -1,0 +1,26 @@
+<mat-toolbar class="app-toolbar">
+  <a class="brand" routerLink="/" aria-label="Ir al inicio">
+    <span class="brand-mark">UCB</span>
+    <span class="brand-text">
+      <strong>Prácticas Preprofesionales</strong>
+      <small>Universidad Católica Boliviana · Santa Cruz</small>
+    </span>
+  </a>
+
+  <span class="spacer"></span>
+
+  <nav class="app-nav">
+    <a matButton routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      Inicio
+    </a>
+  </nav>
+</mat-toolbar>
+
+<main class="app-content">
+  <router-outlet />
+</main>
+
+<footer class="app-footer">
+  <span>© {{ year }} Universidad Católica Boliviana «San Pablo» — Sede Santa Cruz</span>
+  <span class="stage">Etapa 0 · Base ejecutable</span>
+</footer>
