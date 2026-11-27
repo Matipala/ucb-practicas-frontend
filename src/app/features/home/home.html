@@ -1,10 +1,17 @@
 <section class="hero">
-  <p class="eyebrow">Avance del proyecto · Etapa 0</p>
+  <p class="eyebrow">Avance del proyecto · Etapa 2</p>
   <h1>Gestión integral de las prácticas preprofesionales</h1>
   <p class="lead">
     Plataforma multicarrera para registrar, acompañar y evaluar las prácticas de todas las
     carreras de la UCB Santa Cruz, con reglas y requisitos configurables por carrera.
   </p>
+
+  @if (user(); as currentUser) {
+    <p class="session">
+      Sesión iniciada como <strong>{{ currentUser.fullName }}</strong> · {{ roleNames() }}
+    </p>
+  }
+
   <div class="stack" aria-label="Tecnologías del proyecto">
     <span class="pill">Angular 21</span>
     <span class="pill">ASP.NET Core</span>
@@ -76,7 +83,7 @@
     <mat-card-content>
       <ul class="roadmap">
         <li class="done">Estructura del frontend, backend y PostgreSQL</li>
-        <li>Autenticación y control de acceso por rol y carrera</li>
+        <li class="done">Autenticación y control de acceso por rol y carrera</li>
         <li>Usuarios, roles y registro de carreras</li>
         <li>Configuración multicarrera: requisitos y documentos</li>
         <li>Registro y consulta de prácticas</li>

@@ -65,6 +65,24 @@
   color: var(--mat-sys-on-secondary-container);
 }
 
+.session {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  text-align: right;
+  margin-left: 0.5rem;
+}
+
+.session-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.session-role {
+  font-size: 0.7rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .app-content {
   flex: 1;
   width: min(1100px, 100%);
@@ -90,6 +108,10 @@
 
 @media (max-width: 600px) {
   .brand-text small {
+    display: none;
+  }
+
+  .session {
     display: none;
   }
 

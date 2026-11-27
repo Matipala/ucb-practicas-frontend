@@ -20,10 +20,12 @@ contrato de la API viven en el repositorio `ucb-practicas-backend`
 src/app/
 ├── core/
 │   ├── api/            # Servicios HTTP (contratos de la API)
+│   ├── auth/           # Sesión, guards, interceptor y etiquetas de rol
 │   └── layout/         # Barra superior, contenido y pie
 ├── features/           # Páginas por funcionalidad (lazy)
+│   ├── login/
 │   └── home/
-├── app.config.ts       # Providers globales (router, HTTP)
+├── app.config.ts       # Providers globales (router, HTTP, inicialización)
 ├── app.routes.ts
 └── app.ts
 ```
@@ -51,10 +53,24 @@ npm run build    # compilación de producción
 npm test         # pruebas unitarias
 ```
 
+## Autenticación
+
+- El **access token** se guarda solo en memoria; no se escribe en `localStorage`.
+- El **refresh token** vive en una cookie `HttpOnly` que el navegador envía al
+  endpoint `/api/v1/auth/refresh`.
+- Al recargar la página, un inicializador de Angular restaura la sesión si existe
+  la cookie marcadora `ucb_session`.
+- El interceptor añade el `Bearer`, y ante un `401` intenta refrescar una sola vez
+  y reintenta la petición. Varias peticiones simultáneas comparten el mismo refresh.
+- `authGuard` protege las rutas privadas; `guestGuard` evita volver al login con
+  sesión activa; `roleGuard(...)` queda disponible para rutas por rol.
+
+Los usuarios de demostración y el secreto JWT se configuran en el repositorio
+del backend (ver su README).
+
 ## Estado del avance
 
-**Etapa 0:** layout con Angular Material y página de inicio que verifica en
-tiempo real la API y PostgreSQL mediante `/health`.
+**Etapa 2:** login real contra la API, sesión restaurable, cierre de sesión,
+interceptor con refresh automático y protección de rutas.
 
-**Siguiente:** autenticación, guards por rol y pantallas de administración
-(etapa 2).
+**Siguiente:** gestión de usuarios, roles y carreras (etapa 3).

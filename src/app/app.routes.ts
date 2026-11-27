@@ -1,10 +1,19 @@
 import { Routes } from '@angular/router';
 
+import { authGuard, guestGuard } from './core/auth/auth.guard';
+
 export const routes: Routes = [
+  {
+    path: 'login',
+    title: 'Iniciar sesión | Prácticas Preprofesionales UCB',
+    loadComponent: () => import('./features/login/login').then((m) => m.LoginPage),
+    canActivate: [guestGuard],
+  },
   {
     path: '',
     loadComponent: () =>
       import('./core/layout/main-layout/main-layout').then((m) => m.MainLayout),
+    canActivate: [authGuard],
     children: [
       {
         path: '',

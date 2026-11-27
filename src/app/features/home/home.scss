@@ -28,6 +28,16 @@ h1 {
   color: var(--mat-sys-on-surface-variant);
 }
 
+.session {
+  margin: 1.25rem 0 0;
+  font-size: 0.85rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.session strong {
+  color: var(--mat-sys-on-surface);
+}
+
 .stack {
   display: flex;
   flex-wrap: wrap;

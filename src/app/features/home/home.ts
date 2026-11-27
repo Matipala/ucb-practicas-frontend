@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+import { AuthService } from '../../core/auth/auth.service';
+import { roleLabel } from '../../core/auth/role-labels';
 import { HealthService, HealthStatus } from '../../core/api/health.service';
 
 @Component({
@@ -15,6 +17,12 @@ import { HealthService, HealthStatus } from '../../core/api/health.service';
 })
 export class Home {
   private readonly healthService = inject(HealthService);
+  private readonly auth = inject(AuthService);
+
+  protected readonly user = this.auth.user;
+  protected readonly roleNames = computed(() =>
+    (this.auth.user()?.roles ?? []).map(roleLabel).join(' · '),
+  );
 
   protected readonly health = signal<HealthStatus | null>(null);
   protected readonly loading = signal(false);

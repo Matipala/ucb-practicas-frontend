@@ -14,6 +14,17 @@
       Inicio
     </a>
   </nav>
+
+  @if (auth.user(); as user) {
+    <div class="session">
+      <span class="session-name">{{ user.fullName }}</span>
+      <span class="session-role">{{ roleNames() }}</span>
+    </div>
+
+    <button matIconButton type="button" (click)="logout()" matTooltip="Cerrar sesión" aria-label="Cerrar sesión">
+      <mat-icon>logout</mat-icon>
+    </button>
+  }
 </mat-toolbar>
 
 <main class="app-content">
@@ -22,5 +33,5 @@
 
 <footer class="app-footer">
   <span>© {{ year }} Universidad Católica Boliviana «San Pablo» — Sede Santa Cruz</span>
-  <span class="stage">Etapa 0 · Base ejecutable</span>
+  <span class="stage">Etapa 2 · Autenticación</span>
 </footer>
