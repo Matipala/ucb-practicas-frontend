@@ -70,8 +70,8 @@ del backend (ver su README).
 
 ## Estado del avance
 
-**Etapa 5:** registro y consulta de prácticas. El estudiante registra su práctica
-contra la configuración vigente; el docente asigna tutor y aprueba o rechaza;
-el director y el tutor ven solo lo que les corresponde.
+**Avance del 25 % completado:** autenticación, administración, configuración
+multicarrera, empresas/tutores y prácticas. La base se puede reiniciar y sembrar
+desde cero, y las pruebas funcionales están documentadas.
 
-**Siguiente:** cierre del 25 %: pruebas, datos demo y documentación.
+**Siguiente:** segunda etapa (documentos, seguimiento, evaluaciones y analítica).
