@@ -33,6 +33,13 @@ export const routes: Routes = [
         canActivate: [roleGuard('ADMIN')],
         loadComponent: () => import('./features/users/users-page').then((m) => m.UsersPage),
       },
+      {
+        path: 'config',
+        title: 'Configuración de prácticas | Prácticas Preprofesionales UCB',
+        canActivate: [roleGuard('CAREER_TEACHER', 'CAREER_DIRECTOR')],
+        loadComponent: () =>
+          import('./features/config/career-config-page').then((m) => m.CareerConfigPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

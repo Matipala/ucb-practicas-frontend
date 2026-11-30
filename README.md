@@ -70,8 +70,8 @@ del backend (ver su README).
 
 ## Estado del avance
 
-**Etapa 3:** administración de carreras, periodos y usuarios, con filtros,
-paginación y diálogos de alta/edición. Las rutas `/careers` y `/users` exigen rol
-administrador; el backend vuelve a validar cada operación.
+**Etapa 4:** configuración de prácticas por carrera y periodo, con versiones,
+requisitos documentales y criterios de evaluación. El docente edita y activa;
+el director consulta en modo lectura; la versión vigente es inmutable.
 
-**Siguiente:** configuración multicarrera (etapa 4).
+**Siguiente:** registro y consulta de prácticas (etapa 5).

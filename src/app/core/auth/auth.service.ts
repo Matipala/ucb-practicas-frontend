@@ -99,6 +99,16 @@ export class AuthService {
     return roles.some((role) => this.hasRole(role));
   }
 
+  hasRoleInCareer(role: string, careerId: string | null): boolean {
+    if (!careerId) {
+      return false;
+    }
+
+    return (this.user()?.careerRoles ?? []).some(
+      (assignment) => assignment.role === role && assignment.careerId === careerId,
+    );
+  }
+
   private applySession(response: AuthResponse): void {
     this.accessToken.set(response.accessToken);
     this.currentUser.set(response.user);

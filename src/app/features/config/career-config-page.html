@@ -1,0 +1,223 @@
+<section class="page-header">
+  <p class="eyebrow">Configuración académica</p>
+  <h1>Configuración de prácticas</h1>
+  <p class="lead">
+    Defina las horas, los requisitos documentales y los criterios de evaluación de su
+    carrera para cada periodo.
+  </p>
+</section>
+
+<mat-card appearance="outlined" class="filters-card">
+  @if (loadingFilters()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Carrera</mat-label>
+      <mat-select
+        [value]="selectedCareerId()"
+        (selectionChange)="onCareerChange($event.value)"
+      >
+        @for (career of careerOptions(); track career.id) {
+          <mat-option [value]="career.id">{{ career.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Periodo académico</mat-label>
+      <mat-select
+        [value]="selectedPeriodId()"
+        (selectionChange)="onPeriodChange($event.value)"
+      >
+        @for (period of periodOptions(); track period.id) {
+          <mat-option [value]="period.id">{{ period.code }} · {{ period.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <span class="spacer"></span>
+
+    @if (canWrite() && !draft()) {
+      <button
+        matButton="filled"
+        type="button"
+        (click)="active() ? openNewVersion() : openCreate()"
+      >
+        <mat-icon>{{ active() ? 'content_copy' : 'add' }}</mat-icon>
+        {{ active() ? 'Nueva versión' : 'Crear configuración' }}
+      </button>
+    }
+  </div>
+</mat-card>
+
+@if (loadingVersions()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (!loadingFilters() && careerOptions().length === 0) {
+  <mat-card appearance="outlined" class="empty-card">
+    <mat-icon>school</mat-icon>
+    <p>No tiene carreras asignadas para configurar.</p>
+  </mat-card>
+} @else if (!loadingFilters() && periodOptions().length === 0) {
+  <mat-card appearance="outlined" class="empty-card">
+    <mat-icon>event_busy</mat-icon>
+    <p>No hay periodos académicos registrados. Solicite su creación al administrador.</p>
+  </mat-card>
+} @else if (!loadingFilters()) {
+  <div class="summary-grid">
+    <mat-card appearance="outlined" class="summary-card active-card">
+      <div class="summary-head">
+        <span class="summary-label">Configuración vigente</span>
+        @if (active(); as current) {
+          <span class="version-badge">v{{ current.version }}</span>
+        }
+      </div>
+
+      @if (active(); as current) {
+        <p class="summary-main">{{ current.requiredHours }} horas</p>
+        <p class="summary-meta">
+          {{ current.requirementCount }} requisitos ·
+          {{ current.evaluationCriterionCount }} criterios
+        </p>
+        <button matButton type="button" (click)="openView(current)">
+          <mat-icon>visibility</mat-icon>
+          Ver detalle
+        </button>
+      } @else {
+        <p class="summary-empty">No hay una configuración vigente para este periodo.</p>
+      }
+    </mat-card>
+
+    <mat-card appearance="outlined" class="summary-card draft-card">
+      <div class="summary-head">
+        <span class="summary-label">Borrador</span>
+        @if (draft(); as current) {
+          <span class="version-badge">v{{ current.version }}</span>
+        }
+      </div>
+
+      @if (draft(); as current) {
+        <p class="summary-main">Pendiente de activación</p>
+        <p class="summary-meta">
+          {{ current.requirementCount }} requisitos ·
+          {{ current.evaluationCriterionCount }} criterios
+        </p>
+        <div class="summary-actions">
+          @if (canWrite()) {
+            <button matButton type="button" (click)="openEdit(current)">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+            <button matButton="filled" type="button" (click)="activate(current)">
+              <mat-icon>check_circle</mat-icon>
+              Activar
+            </button>
+          } @else {
+            <button matButton type="button" (click)="openView(current)">
+              <mat-icon>visibility</mat-icon>
+              Ver
+            </button>
+          }
+        </div>
+      } @else {
+        <p class="summary-empty">
+          {{ canWrite() ? 'Sin borrador. Cree una nueva versión cuando lo necesite.' : 'Sin borrador pendiente.' }}
+        </p>
+      }
+    </mat-card>
+  </div>
+
+  <h2 class="section-title">Historial de versiones</h2>
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="versions()" class="versions-table">
+      <ng-container matColumnDef="version">
+        <th mat-header-cell *matHeaderCellDef>Versión</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="code">v{{ row.version }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let row">
+          <span
+            class="status"
+            [class.draft]="row.status === 'Draft'"
+            [class.archived]="row.status === 'Archived'"
+          >
+            {{ statusLabel(row.status) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="requiredHours">
+        <th mat-header-cell *matHeaderCellDef>Horas</th>
+        <td mat-cell *matCellDef="let row">{{ row.requiredHours }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="counts">
+        <th mat-header-cell *matHeaderCellDef>Requisitos / criterios</th>
+        <td mat-cell *matCellDef="let row">
+          {{ row.requirementCount }} / {{ row.evaluationCriterionCount }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="activatedAt">
+        <th mat-header-cell *matHeaderCellDef>Activada</th>
+        <td mat-cell *matCellDef="let row">{{ formatDate(row.activatedAt) }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="actions-header">Acciones</th>
+        <td mat-cell *matCellDef="let row" class="actions-cell">
+          <button
+            matIconButton
+            type="button"
+            (click)="openView(row)"
+            aria-label="Ver configuración"
+          >
+            <mat-icon>visibility</mat-icon>
+          </button>
+
+          @if (canWrite() && row.status === 'Draft') {
+            <button
+              matIconButton
+              type="button"
+              (click)="openEdit(row)"
+              aria-label="Editar borrador"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              matIconButton
+              type="button"
+              (click)="activate(row)"
+              aria-label="Activar configuración"
+            >
+              <mat-icon>check_circle</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+
+    @if (!loadingVersions() && versions().length === 0) {
+      <div class="empty-table">
+        <mat-icon>tune</mat-icon>
+        <p>No hay configuraciones para esta carrera y periodo.</p>
+        @if (canWrite()) {
+          <button matButton="filled" type="button" (click)="openCreate()">
+            Crear la primera configuración
+          </button>
+        }
+      </div>
+    }
+  </div>
+}

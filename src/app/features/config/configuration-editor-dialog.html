@@ -1,0 +1,183 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+
+<p class="context">
+  {{ data.careerName }} · {{ data.academicPeriodName }}
+  @if (version(); as currentVersion) {
+    <span class="version">v{{ currentVersion }}</span>
+  }
+</p>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-content">
+    @if (loading()) {
+      <div class="loading">
+        <mat-spinner [diameter]="26" />
+        <span>Cargando configuración…</span>
+      </div>
+    } @else {
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Horas requeridas</mat-label>
+          <input matInput type="number" formControlName="requiredHours" min="1" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Descripción (opcional)</mat-label>
+          <input matInput formControlName="description" maxlength="2000" />
+        </mat-form-field>
+      </div>
+
+      <section>
+        <div class="section-header">
+          <h3>Requisitos</h3>
+          @if (!isView) {
+            <button matButton type="button" (click)="addRequirement()">
+              <mat-icon>add</mat-icon>
+              Agregar requisito
+            </button>
+          }
+        </div>
+
+        <div formArrayName="requirements" class="items">
+          @for (group of requirementGroups; track group; let i = $index) {
+            <div class="item-card" [formGroupName]="i">
+              <div class="item-header">
+                <span class="item-title">Requisito {{ i + 1 }}</span>
+                @if (!isView) {
+                  <button
+                    matIconButton
+                    type="button"
+                    (click)="removeRequirement(i)"
+                    aria-label="Quitar requisito"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </div>
+
+              <div class="row">
+                <mat-form-field appearance="outline" class="grow">
+                  <mat-label>Nombre</mat-label>
+                  <input matInput formControlName="name" maxlength="150" />
+                  @if (group.get('name')?.touched && group.get('name')?.hasError('required')) {
+                    <mat-error>El nombre es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Formatos</mat-label>
+                  <input matInput formControlName="allowedFormats" placeholder="pdf,jpg" />
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="size">
+                  <mat-label>Máx. MB</mat-label>
+                  <input matInput type="number" formControlName="maxSizeMb" min="1" />
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Descripción (opcional)</mat-label>
+                <input matInput formControlName="description" maxlength="1000" />
+              </mat-form-field>
+
+              <div class="toggles">
+                <mat-slide-toggle formControlName="requiresDocument">
+                  Requiere documento
+                </mat-slide-toggle>
+                <mat-slide-toggle formControlName="isMandatory">Obligatorio</mat-slide-toggle>
+              </div>
+            </div>
+          }
+
+          @if (requirementGroups.length === 0) {
+            <p class="empty">Sin requisitos configurados.</p>
+          }
+        </div>
+      </section>
+
+      <section>
+        <div class="section-header">
+          <h3>Criterios de evaluación</h3>
+          @if (!isView) {
+            <button matButton type="button" (click)="addCriterion()">
+              <mat-icon>add</mat-icon>
+              Agregar criterio
+            </button>
+          }
+        </div>
+
+        <div formArrayName="evaluationCriteria" class="items">
+          @for (group of criterionGroups; track group; let i = $index) {
+            <div class="item-card" [formGroupName]="i">
+              <div class="item-header">
+                <span class="item-title">Criterio {{ i + 1 }}</span>
+                @if (!isView) {
+                  <button
+                    matIconButton
+                    type="button"
+                    (click)="removeCriterion(i)"
+                    aria-label="Quitar criterio"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                }
+              </div>
+
+              <div class="row">
+                <mat-form-field appearance="outline" class="grow">
+                  <mat-label>Nombre</mat-label>
+                  <input matInput formControlName="name" maxlength="150" />
+                  @if (group.get('name')?.touched && group.get('name')?.hasError('required')) {
+                    <mat-error>El nombre es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Ámbito</mat-label>
+                  <mat-select formControlName="scope">
+                    <mat-option value="Company">Empresarial</mat-option>
+                    <mat-option value="Academic">Académica</mat-option>
+                  </mat-select>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="size">
+                  <mat-label>Puntaje</mat-label>
+                  <input matInput type="number" formControlName="maxScore" min="0.01" />
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Descripción (opcional)</mat-label>
+                <input matInput formControlName="description" maxlength="1000" />
+              </mat-form-field>
+            </div>
+          }
+
+          @if (criterionGroups.length === 0) {
+            <p class="empty">Sin criterios configurados.</p>
+          }
+        </div>
+      </section>
+
+      @if (errorMessage(); as message) {
+        <p class="dialog-error" role="alert">{{ message }}</p>
+      }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="close()">
+      {{ isView ? 'Cerrar' : 'Cancelar' }}
+    </button>
+
+    @if (!isView) {
+      <button matButton="filled" type="submit" [disabled]="saving() || loading()">
+        @if (saving()) {
+          <mat-spinner [diameter]="18" />
+        } @else {
+          Guardar borrador
+        }
+      </button>
+    }
+  </mat-dialog-actions>
+</form>
