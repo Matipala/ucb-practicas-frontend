@@ -11,6 +11,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 
 import { apiErrorMessage } from '../../core/api/api-error';
+import { ConfirmDialog, ConfirmDialogData } from '../../shared/dialogs/confirm-dialog/confirm-dialog';
 import { CareerConfigurationsService } from '../../core/api/career-configurations.service';
 import { CareersService } from '../../core/api/careers.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -175,23 +176,37 @@ export class CareerConfigPage {
   }
 
   protected activate(configuration: CareerConfigurationSummary): void {
-    const confirmed = window.confirm(
-      `¿Activar la versión ${configuration.version}? ` +
-        'La versión vigente, si existe, quedará archivada.',
-    );
+    this.dialog
+      .open(ConfirmDialog, {
+        width: '480px',
+        maxWidth: '92vw',
+        data: {
+          title: `Activar configuración v${configuration.version}`,
+          message:
+            `La versión ${configuration.version} pasará a ser la vigente. ` +
+            'Las prácticas nuevas de esta carrera y periodo usarán estas horas, ' +
+            'requisitos y criterios. La versión vigente anterior, si existe, ' +
+            'quedará archivada.',
+          confirmLabel: 'Sí, activar',
+          cancelLabel: 'Cancelar',
+          icon: 'task_alt',
+        } satisfies ConfirmDialogData,
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
 
-    if (!confirmed) {
-      return;
-    }
-
-    this.configurationsService.activateConfiguration(configuration.id).subscribe({
-      next: () => {
-        this.notify(`Versión ${configuration.version} activada.`);
-        this.loadVersions();
-      },
-      error: (error: unknown) =>
-        this.notify(apiErrorMessage(error, 'No se pudo activar la configuración.')),
-    });
+        this.configurationsService.activateConfiguration(configuration.id).subscribe({
+          next: () => {
+            this.notify(`Versión ${configuration.version} activada.`);
+            this.loadVersions();
+          },
+          error: (error: unknown) =>
+            this.notify(apiErrorMessage(error, 'No se pudo activar la configuración.')),
+        });
+      });
   }
 
   protected statusLabel(status: ConfigurationStatus): string {

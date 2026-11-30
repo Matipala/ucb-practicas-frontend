@@ -14,6 +14,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
 
 import { apiErrorMessage } from '../../core/api/api-error';
+import { ConfirmDialog, ConfirmDialogData } from '../../shared/dialogs/confirm-dialog/confirm-dialog';
 import { CareersService } from '../../core/api/careers.service';
 import { PracticesService } from '../../core/api/practices.service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -171,33 +172,67 @@ export class PracticesPage {
   }
 
   protected approve(practice: Practice): void {
-    if (!window.confirm(`¿Aprobar la práctica de ${practice.studentName}?`)) {
-      return;
-    }
+    this.dialog
+      .open(ConfirmDialog, {
+        width: '480px',
+        maxWidth: '92vw',
+        data: {
+          title: 'Aprobar práctica',
+          message:
+            `La práctica de ${practice.studentName} pasará a "En curso". ` +
+            'Usted quedará registrado como docente encargado del seguimiento.',
+          confirmLabel: 'Aprobar',
+          icon: 'check_circle',
+        } satisfies ConfirmDialogData,
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
 
-    this.practicesService.approve(practice.id).subscribe({
-      next: () => {
-        this.notify('Práctica aprobada.');
-        this.load();
-      },
-      error: (error: unknown) =>
-        this.notify(apiErrorMessage(error, 'No se pudo aprobar la práctica.')),
-    });
+        this.practicesService.approve(practice.id).subscribe({
+          next: () => {
+            this.notify('Práctica aprobada.');
+            this.load();
+          },
+          error: (error: unknown) =>
+            this.notify(apiErrorMessage(error, 'No se pudo aprobar la práctica.')),
+        });
+      });
   }
 
   protected reject(practice: Practice): void {
-    if (!window.confirm(`¿Rechazar la práctica de ${practice.studentName}?`)) {
-      return;
-    }
+    this.dialog
+      .open(ConfirmDialog, {
+        width: '480px',
+        maxWidth: '92vw',
+        data: {
+          title: 'Rechazar práctica',
+          message:
+            `La práctica de ${practice.studentName} quedará en estado "Rechazada". ` +
+            'El estudiante no podrá continuar con este registro.',
+          confirmLabel: 'Sí, rechazar',
+          cancelLabel: 'Cancelar',
+          tone: 'danger',
+          icon: 'cancel',
+        } satisfies ConfirmDialogData,
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
 
-    this.practicesService.reject(practice.id).subscribe({
-      next: () => {
-        this.notify('Práctica rechazada.');
-        this.load();
-      },
-      error: (error: unknown) =>
-        this.notify(apiErrorMessage(error, 'No se pudo rechazar la práctica.')),
-    });
+        this.practicesService.reject(practice.id).subscribe({
+          next: () => {
+            this.notify('Práctica rechazada.');
+            this.load();
+          },
+          error: (error: unknown) =>
+            this.notify(apiErrorMessage(error, 'No se pudo rechazar la práctica.')),
+        });
+      });
   }
 
   protected statusLabel(status: InternshipStatus): string {
