@@ -174,13 +174,17 @@ export class PracticesPage {
   protected approve(practice: Practice): void {
     this.dialog
       .open(ConfirmDialog, {
-        width: '480px',
+        width: '540px',
         maxWidth: '92vw',
         data: {
           title: 'Aprobar práctica',
+          subtitle: `${practice.careerName} · ${practice.companyName}`,
           message:
-            `La práctica de ${practice.studentName} pasará a "En curso". ` +
+            `La práctica de ${practice.studentName} será aceptada y pasará a "En curso".`,
+          details: [
             'Usted quedará registrado como docente encargado del seguimiento.',
+            'El estudiante y el tutor podrán continuar con el proceso.',
+          ],
           confirmLabel: 'Aprobar',
           icon: 'check_circle',
         } satisfies ConfirmDialogData,
@@ -205,13 +209,17 @@ export class PracticesPage {
   protected reject(practice: Practice): void {
     this.dialog
       .open(ConfirmDialog, {
-        width: '480px',
+        width: '540px',
         maxWidth: '92vw',
         data: {
           title: 'Rechazar práctica',
+          subtitle: `${practice.careerName} · ${practice.companyName}`,
           message:
-            `La práctica de ${practice.studentName} quedará en estado "Rechazada". ` +
+            `La práctica de ${practice.studentName} quedará en estado "Rechazada".`,
+          details: [
             'El estudiante no podrá continuar con este registro.',
+            'Esta acción no se puede deshacer desde la interfaz.',
+          ],
           confirmLabel: 'Sí, rechazar',
           cancelLabel: 'Cancelar',
           tone: 'danger',

@@ -1,15 +1,34 @@
-<h2 mat-dialog-title class="confirm-title">
+<div class="dialog-header">
   <span class="icon" [class.danger]="data.tone === 'danger'">
     <mat-icon aria-hidden="true">{{ icon }}</mat-icon>
   </span>
-  <span>{{ data.title }}</span>
-</h2>
 
-<mat-dialog-content>
+  <div class="heading">
+    <h2 mat-dialog-title>{{ data.title }}</h2>
+    @if (data.subtitle; as subtitle) {
+      <p class="subtitle">{{ subtitle }}</p>
+    }
+  </div>
+</div>
+
+<mat-dialog-content class="dialog-body">
   <p class="message">{{ data.message }}</p>
+
+  @if (details.length > 0) {
+    <ul class="details">
+      @for (detail of details; track detail) {
+        <li>
+          <mat-icon aria-hidden="true" [class.danger]="data.tone === 'danger'">
+            check_circle
+          </mat-icon>
+          <span>{{ detail }}</span>
+        </li>
+      }
+    </ul>
+  }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
+<mat-dialog-actions align="end" class="dialog-actions">
   <button matButton type="button" (click)="cancel()">
     {{ data.cancelLabel ?? 'Cancelar' }}
   </button>
@@ -17,6 +36,8 @@
     matButton="filled"
     type="button"
     [class.danger-button]="data.tone === 'danger'"
+    [style.background-color]="data.tone === 'danger' ? 'var(--mat-sys-error)' : null"
+    [style.color]="data.tone === 'danger' ? 'var(--mat-sys-on-error)' : null"
     (click)="confirm()"
   >
     {{ data.confirmLabel ?? 'Confirmar' }}

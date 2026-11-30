@@ -5,7 +5,9 @@ import { MatIconModule } from '@angular/material/icon';
 
 export interface ConfirmDialogData {
   title: string;
+  subtitle?: string;
   message: string;
+  details?: string[];
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: 'primary' | 'danger';
@@ -24,6 +26,8 @@ export class ConfirmDialog {
 
   protected readonly icon =
     this.data.icon ?? (this.data.tone === 'danger' ? 'warning' : 'help_outline');
+
+  protected readonly details = this.data.details ?? [];
 
   protected cancel(): void {
     this.dialogRef.close(false);

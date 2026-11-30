@@ -178,15 +178,21 @@ export class CareerConfigPage {
   protected activate(configuration: CareerConfigurationSummary): void {
     this.dialog
       .open(ConfirmDialog, {
-        width: '480px',
+        width: '540px',
         maxWidth: '92vw',
         data: {
           title: `Activar configuración v${configuration.version}`,
+          subtitle: `${configuration.careerName} · ${configuration.academicPeriodCode}`,
           message:
-            `La versión ${configuration.version} pasará a ser la vigente. ` +
-            'Las prácticas nuevas de esta carrera y periodo usarán estas horas, ' +
-            'requisitos y criterios. La versión vigente anterior, si existe, ' +
-            'quedará archivada.',
+            'Al activarla, será la configuración vigente para las nuevas ' +
+            'prácticas de esta carrera y periodo.',
+          details: [
+            `${configuration.requiredHours} horas · ` +
+              `${configuration.requirementCount} requisitos · ` +
+              `${configuration.evaluationCriterionCount} criterios`,
+            'La versión vigente anterior, si existe, quedará archivada.',
+            'Las prácticas ya registradas conservan la configuración con la que nacieron.',
+          ],
           confirmLabel: 'Sí, activar',
           cancelLabel: 'Cancelar',
           icon: 'task_alt',
