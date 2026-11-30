@@ -1,0 +1,79 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar empresa' : 'Nueva empresa' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-content">
+    <div class="row">
+      <mat-form-field appearance="outline" class="grow">
+        <mat-label>Razón social</mat-label>
+        <input matInput formControlName="legalName" maxlength="200" />
+        @if (form.controls.legalName.touched && form.controls.legalName.hasError('required')) {
+          <mat-error>La razón social es obligatoria.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>NIT</mat-label>
+        <input matInput formControlName="taxId" maxlength="20" (blur)="normalizeTaxId()" />
+        @if (form.controls.taxId.touched && form.controls.taxId.hasError('required')) {
+          <mat-error>El NIT es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre comercial (opcional)</mat-label>
+      <input matInput formControlName="tradeName" maxlength="200" />
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Sector (opcional)</mat-label>
+        <input matInput formControlName="sector" maxlength="100" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Ciudad (opcional)</mat-label>
+        <input matInput formControlName="city" maxlength="100" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Dirección (opcional)</mat-label>
+      <input matInput formControlName="address" maxlength="250" />
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono (opcional)</mat-label>
+        <input matInput formControlName="phone" maxlength="30" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Correo de contacto (opcional)</mat-label>
+        <input matInput type="email" formControlName="contactEmail" maxlength="254" />
+        @if (
+          form.controls.contactEmail.touched && form.controls.contactEmail.hasError('email')
+        ) {
+          <mat-error>Ingrese un correo válido.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-slide-toggle formControlName="isActive">Empresa activa</mat-slide-toggle>
+
+    @if (errorMessage(); as message) {
+      <p class="dialog-error" role="alert">{{ message }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="cancel()">Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner [diameter]="18" />
+      } @else {
+        Guardar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

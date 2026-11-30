@@ -34,6 +34,13 @@ export const routes: Routes = [
         loadComponent: () => import('./features/users/users-page').then((m) => m.UsersPage),
       },
       {
+        path: 'companies',
+        title: 'Empresas y tutores | Prácticas Preprofesionales UCB',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/companies/companies-page').then((m) => m.CompaniesPage),
+      },
+      {
         path: 'config',
         title: 'Configuración de prácticas | Prácticas Preprofesionales UCB',
         canActivate: [roleGuard('CAREER_TEACHER', 'CAREER_DIRECTOR')],

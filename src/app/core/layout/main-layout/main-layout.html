@@ -17,6 +17,7 @@
     @if (auth.hasRole('ADMIN')) {
       <a matButton routerLink="/careers" routerLinkActive="active">Carreras</a>
       <a matButton routerLink="/users" routerLinkActive="active">Usuarios</a>
+      <a matButton routerLink="/companies" routerLinkActive="active">Empresas</a>
     }
 
     @if (auth.hasAnyRole('CAREER_TEACHER', 'CAREER_DIRECTOR')) {
@@ -42,5 +43,5 @@
 
 <footer class="app-footer">
   <span>© {{ year }} Universidad Católica Boliviana «San Pablo» — Sede Santa Cruz</span>
-  <span class="stage">Etapa 4 · Configuración</span>
+  <span class="stage">Etapa 5 · Empresas y prácticas</span>
 </footer>

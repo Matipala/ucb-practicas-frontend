@@ -70,8 +70,8 @@ del backend (ver su README).
 
 ## Estado del avance
 
-**Etapa 4:** configuración de prácticas por carrera y periodo, con versiones,
-requisitos documentales y criterios de evaluación. El docente edita y activa;
-el director consulta en modo lectura; la versión vigente es inmutable.
+**Etapa 5a:** administración de empresas y tutores. La ruta `/companies` es solo
+para el administrador; los estudiantes y docentes verán las empresas activas en
+el registro de prácticas.
 
-**Siguiente:** registro y consulta de prácticas (etapa 5).
+**Siguiente:** registro y consulta de prácticas (etapa 5b).

@@ -1,0 +1,80 @@
+<h2 mat-dialog-title>Tutores · {{ data.company.legalName }}</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="hint">
+    Solo se pueden vincular usuarios con perfil <strong>Tutor empresarial</strong>. Si no
+    aparece, créelo primero en la sección Usuarios.
+  </p>
+
+  <div class="add-card" [formGroup]="form">
+    <mat-form-field appearance="outline" class="grow">
+      <mat-label>Tutor</mat-label>
+      <mat-select formControlName="tutorId">
+        @for (candidate of candidates(); track candidate.id) {
+          <mat-option [value]="candidate.id">
+            {{ candidate.firstName }} {{ candidate.lastName }} · {{ candidate.email }}
+          </mat-option>
+        }
+      </mat-select>
+      @if (form.controls.tutorId.touched && form.controls.tutorId.hasError('required')) {
+        <mat-error>Seleccione un tutor.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Cargo</mat-label>
+      <input matInput formControlName="position" maxlength="120" />
+    </mat-form-field>
+
+    <button matButton="filled" type="button" (click)="add()" [disabled]="saving()">
+      <mat-icon>link</mat-icon>
+      Vincular
+    </button>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <p class="dialog-error" role="alert">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <div class="loading">
+      <mat-spinner [diameter]="24" />
+      <span>Cargando tutores…</span>
+    </div>
+  } @else {
+    <div class="tutor-list">
+      @for (tutor of tutors(); track tutor.id) {
+        <div class="tutor-row" [class.inactive]="!tutor.isActive">
+          <div class="tutor-info">
+            <strong>{{ tutor.fullName }}</strong>
+            <small>{{ tutor.email }}</small>
+          </div>
+
+          <span class="position">{{ tutor.position }}</span>
+
+          <span class="status" [class.inactive]="!tutor.isActive">
+            {{ tutor.isActive ? 'Activo' : 'Inactivo' }}
+          </span>
+
+          <button
+            matIconButton
+            type="button"
+            (click)="toggle(tutor)"
+            [disabled]="saving()"
+            [attr.aria-label]="tutor.isActive ? 'Desactivar tutor' : 'Activar tutor'"
+          >
+            <mat-icon>{{ tutor.isActive ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+          </button>
+        </div>
+      }
+
+      @if (tutors().length === 0) {
+        <p class="empty">Esta empresa aún no tiene tutores vinculados.</p>
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton type="button" (click)="close()">Cerrar</button>
+</mat-dialog-actions>
