@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>Asignar tutor empresarial</h2>
+
+<p class="context">
+  {{ data.practice.studentName }} · {{ data.practice.companyName }}
+</p>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-content">
+    @if (loading()) {
+      <div class="loading">
+        <mat-spinner [diameter]="22" />
+        <span>Cargando tutores…</span>
+      </div>
+    } @else {
+      <mat-form-field appearance="outline">
+        <mat-label>Tutor</mat-label>
+        <mat-select formControlName="tutorId">
+          @for (tutor of tutors(); track tutor.id) {
+            <mat-option [value]="tutor.id">
+              {{ tutor.fullName }} · {{ tutor.position }}
+            </mat-option>
+          }
+        </mat-select>
+        @if (form.controls.tutorId.touched && form.controls.tutorId.hasError('required')) {
+          <mat-error>Seleccione un tutor.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (tutors().length === 0) {
+        <p class="empty">La empresa no tiene tutores activos. Vincúlelos desde Empresas.</p>
+      }
+
+      @if (errorMessage(); as message) {
+        <p class="dialog-error" role="alert">{{ message }}</p>
+      }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="cancel()">Cancelar</button>
+    <button matButton="filled" type="submit" [disabled]="saving() || loading()">
+      @if (saving()) {
+        <mat-spinner [diameter]="18" />
+      } @else {
+        Asignar
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

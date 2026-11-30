@@ -1,0 +1,127 @@
+<h2 mat-dialog-title>Registrar práctica</h2>
+
+<p class="context">Estudiante: {{ data.studentName }}</p>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content class="dialog-content">
+    @if (loading()) {
+      <div class="loading">
+        <mat-spinner [diameter]="24" />
+        <span>Cargando carreras, periodos y empresas…</span>
+      </div>
+    } @else {
+      <p class="hint">
+        Las horas exigidas se toman automáticamente de la configuración vigente de la carrera
+        y el periodo seleccionados.
+      </p>
+
+      <div class="row">
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Carrera</mat-label>
+          <mat-select formControlName="careerId">
+            @for (career of careers(); track career.id) {
+              <mat-option [value]="career.id">{{ career.name }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.careerId.touched && form.controls.careerId.hasError('required')) {
+            <mat-error>Seleccione la carrera.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Periodo académico</mat-label>
+          <mat-select formControlName="academicPeriodId">
+            @for (period of periods(); track period.id) {
+              <mat-option [value]="period.id">{{ period.code }} · {{ period.name }}</mat-option>
+            }
+          </mat-select>
+          @if (
+            form.controls.academicPeriodId.touched &&
+            form.controls.academicPeriodId.hasError('required')
+          ) {
+            <mat-error>Seleccione el periodo.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Empresa receptora</mat-label>
+          <mat-select formControlName="companyId">
+            @for (company of companies(); track company.id) {
+              <mat-option [value]="company.id">{{ company.legalName }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.companyId.touched && form.controls.companyId.hasError('required')) {
+            <mat-error>Seleccione la empresa.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="grow">
+          <mat-label>Tutor empresarial (opcional)</mat-label>
+          <mat-select formControlName="companyTutorId" [disabled]="loadingTutors()">
+            <mat-option value="">Sin tutor asignado</mat-option>
+            @for (tutor of tutors(); track tutor.id) {
+              <mat-option [value]="tutor.id">
+                {{ tutor.fullName }} · {{ tutor.position }}
+              </mat-option>
+            }
+          </mat-select>
+          @if (tutors().length === 0) {
+            <mat-hint>La empresa no tiene tutores activos.</mat-hint>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="row">
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha de inicio</mat-label>
+          <input matInput type="date" formControlName="startDate" [min]="today" />
+          @if (form.controls.startDate.touched && form.controls.startDate.hasError('required')) {
+            <mat-error>La fecha de inicio es obligatoria.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fecha de fin</mat-label>
+          <input matInput type="date" formControlName="endDate" [min]="form.controls.startDate.value" />
+          @if (form.controls.endDate.touched && form.controls.endDate.hasError('required')) {
+            <mat-error>La fecha de fin es obligatoria.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Modalidad</mat-label>
+          <mat-select formControlName="modality">
+            @for (modality of modalities; track modality) {
+              <mat-option [value]="modality">{{ modalityLabels[modality] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (careers().length === 0) {
+        <p class="dialog-error">No tiene carreras asignadas. Contacte al administrador.</p>
+      }
+
+      @if (errorMessage(); as message) {
+        <p class="dialog-error" role="alert">{{ message }}</p>
+      }
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="cancel()">Cancelar</button>
+    <button
+      matButton="filled"
+      type="submit"
+      [disabled]="saving() || loading() || careers().length === 0"
+    >
+      @if (saving()) {
+        <mat-spinner [diameter]="18" />
+      } @else {
+        Registrar práctica
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

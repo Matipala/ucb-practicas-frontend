@@ -70,8 +70,8 @@ del backend (ver su README).
 
 ## Estado del avance
 
-**Etapa 5a:** administración de empresas y tutores. La ruta `/companies` es solo
-para el administrador; los estudiantes y docentes verán las empresas activas en
-el registro de prácticas.
+**Etapa 5:** registro y consulta de prácticas. El estudiante registra su práctica
+contra la configuración vigente; el docente asigna tutor y aprueba o rechaza;
+el director y el tutor ven solo lo que les corresponde.
 
-**Siguiente:** registro y consulta de prácticas (etapa 5b).
+**Siguiente:** cierre del 25 %: pruebas, datos demo y documentación.
