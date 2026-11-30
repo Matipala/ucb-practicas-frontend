@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard, guestGuard } from './core/auth/auth.guard';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -19,6 +19,19 @@ export const routes: Routes = [
         path: '',
         title: 'Inicio | Prácticas Preprofesionales UCB',
         loadComponent: () => import('./features/home/home').then((m) => m.Home),
+      },
+      {
+        path: 'careers',
+        title: 'Carreras y periodos | Prácticas Preprofesionales UCB',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () =>
+          import('./features/careers/careers-page').then((m) => m.CareersPage),
+      },
+      {
+        path: 'users',
+        title: 'Usuarios y roles | Prácticas Preprofesionales UCB',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () => import('./features/users/users-page').then((m) => m.UsersPage),
       },
     ],
   },

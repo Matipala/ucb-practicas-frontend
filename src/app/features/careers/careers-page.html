@@ -1,0 +1,166 @@
+<section class="page-header">
+  <p class="eyebrow">Administración</p>
+  <h1>Carreras y periodos</h1>
+  <p class="lead">
+    Registre las carreras de la universidad y los periodos académicos en los que se
+    desarrollan las prácticas.
+  </p>
+</section>
+
+<mat-tab-group animationDuration="200ms" class="admin-tabs">
+  <mat-tab label="Carreras">
+    <div class="tab-body">
+      <div class="toolbar">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+          <mat-label>Buscar carrera</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [formControl]="searchControl" placeholder="Código o nombre" />
+        </mat-form-field>
+
+        <button matButton="filled" type="button" (click)="openCareer(null)">
+          <mat-icon>add</mat-icon>
+          Nueva carrera
+        </button>
+      </div>
+
+      @if (careerLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="careers()" class="admin-table">
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef>Código</th>
+            <td mat-cell *matCellDef="let career">
+              <span class="code">{{ career.code }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let career">{{ career.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="isActive">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let career">
+              <span class="status" [class.inactive]="!career.isActive">
+                {{ career.isActive ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-header">Acciones</th>
+            <td mat-cell *matCellDef="let career" class="actions-cell">
+              <button
+                matIconButton
+                type="button"
+                (click)="openCareer(career)"
+                aria-label="Editar carrera"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="careerColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: careerColumns"></tr>
+        </table>
+
+        @if (!careerLoading() && careers().length === 0) {
+          <p class="empty">
+            No hay carreras registradas{{ careerSearch() ? ' para esa búsqueda' : '' }}.
+          </p>
+        }
+      </div>
+
+      <mat-paginator
+        [length]="careerTotal()"
+        [pageSize]="careerPageSize()"
+        [pageIndex]="careerPage() - 1"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onCareerPage($event)"
+      />
+    </div>
+  </mat-tab>
+
+  <mat-tab label="Periodos académicos">
+    <div class="tab-body">
+      <div class="toolbar">
+        <p class="tab-hint">
+          Definen la vigencia de la configuración de cada carrera.
+        </p>
+        <button matButton="filled" type="button" (click)="openPeriod(null)">
+          <mat-icon>add</mat-icon>
+          Nuevo periodo
+        </button>
+      </div>
+
+      @if (periodLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="periods()" class="admin-table">
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef>Código</th>
+            <td mat-cell *matCellDef="let period">
+              <span class="code">{{ period.code }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let period">{{ period.name }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="dates">
+            <th mat-header-cell *matHeaderCellDef>Vigencia</th>
+            <td mat-cell *matCellDef="let period">
+              {{ formatDate(period.startsOn) }} — {{ formatDate(period.endsOn) }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let period">
+              <span class="status" [class.inactive]="period.status === 'Closed'">
+                {{ periodStatusLabel(period.status) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-header">Acciones</th>
+            <td mat-cell *matCellDef="let period" class="actions-cell">
+              <button
+                matIconButton
+                type="button"
+                (click)="openPeriod(period)"
+                aria-label="Editar periodo"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="periodColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: periodColumns"></tr>
+        </table>
+
+        @if (!periodLoading() && periods().length === 0) {
+          <p class="empty">No hay periodos académicos registrados.</p>
+        }
+      </div>
+
+      <mat-paginator
+        [length]="periodTotal()"
+        [pageSize]="periodPageSize()"
+        [pageIndex]="periodPage() - 1"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onPeriodPage($event)"
+      />
+    </div>
+  </mat-tab>
+</mat-tab-group>

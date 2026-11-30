@@ -13,6 +13,11 @@
     <a matButton routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Inicio
     </a>
+
+    @if (auth.hasRole('ADMIN')) {
+      <a matButton routerLink="/careers" routerLinkActive="active">Carreras</a>
+      <a matButton routerLink="/users" routerLinkActive="active">Usuarios</a>
+    }
   </nav>
 
   @if (auth.user(); as user) {
@@ -33,5 +38,5 @@
 
 <footer class="app-footer">
   <span>© {{ year }} Universidad Católica Boliviana «San Pablo» — Sede Santa Cruz</span>
-  <span class="stage">Etapa 2 · Autenticación</span>
+  <span class="stage">Etapa 3 · Administración</span>
 </footer>

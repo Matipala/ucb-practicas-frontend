@@ -70,7 +70,8 @@ del backend (ver su README).
 
 ## Estado del avance
 
-**Etapa 2:** login real contra la API, sesión restaurable, cierre de sesión,
-interceptor con refresh automático y protección de rutas.
+**Etapa 3:** administración de carreras, periodos y usuarios, con filtros,
+paginación y diálogos de alta/edición. Las rutas `/careers` y `/users` exigen rol
+administrador; el backend vuelve a validar cada operación.
 
-**Siguiente:** gestión de usuarios, roles y carreras (etapa 3).
+**Siguiente:** configuración multicarrera (etapa 4).

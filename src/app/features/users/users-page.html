@@ -1,0 +1,118 @@
+<section class="page-header">
+  <p class="eyebrow">Administración</p>
+  <h1>Usuarios y roles</h1>
+  <p class="lead">
+    Cree cuentas, asígneles un perfil y vincúlelas a su carrera. Los permisos se aplican
+    también en el backend.
+  </p>
+</section>
+
+<div class="toolbar">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+    <mat-label>Buscar</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [formControl]="searchControl" placeholder="Nombre o correo" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+    <mat-label>Perfil</mat-label>
+    <mat-select [formControl]="roleFilter">
+      <mat-option value="">Todos</mat-option>
+      @for (role of roles(); track role.id) {
+        <mat-option [value]="role.code">{{ role.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+    <mat-label>Carrera</mat-label>
+    <mat-select [formControl]="careerFilter">
+      <mat-option value="">Todas</mat-option>
+      @for (career of careerOptions(); track career.id) {
+        <mat-option [value]="career.id">{{ career.name }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <button matButton="filled" type="button" class="new-button" (click)="openUser(null)">
+    <mat-icon>person_add</mat-icon>
+    Nuevo usuario
+  </button>
+</div>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<div class="table-wrapper">
+  <table mat-table [dataSource]="users()" class="users-table">
+    <ng-container matColumnDef="user">
+      <th mat-header-cell *matHeaderCellDef>Usuario</th>
+      <td mat-cell *matCellDef="let user">
+        <div class="user-cell">
+          <strong>{{ user.firstName }} {{ user.lastName }}</strong>
+          <small>{{ user.email }}</small>
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="roles">
+      <th mat-header-cell *matHeaderCellDef>Perfil</th>
+      <td mat-cell *matCellDef="let user">
+        <div class="chips">
+          @for (role of user.roles; track role.id) {
+            <span class="role-chip">
+              {{ role.roleName }}
+              @if (role.careerName) {
+                <small>· {{ role.careerName }}</small>
+              }
+            </span>
+          }
+        </div>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="careers">
+      <th mat-header-cell *matHeaderCellDef>Carrera(s)</th>
+      <td mat-cell *matCellDef="let user">{{ careerNames(user) }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="isActive">
+      <th mat-header-cell *matHeaderCellDef>Estado</th>
+      <td mat-cell *matCellDef="let user">
+        <span class="status" [class.inactive]="!user.isActive">
+          {{ user.isActive ? 'Activo' : 'Inactivo' }}
+        </span>
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef class="actions-header">Acciones</th>
+      <td mat-cell *matCellDef="let user" class="actions-cell">
+        <button
+          matIconButton
+          type="button"
+          (click)="openUser(user)"
+          aria-label="Editar usuario"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+
+  @if (!loading() && users().length === 0) {
+    <p class="empty">No hay usuarios que coincidan con los filtros.</p>
+  }
+</div>
+
+<mat-paginator
+  [length]="total()"
+  [pageSize]="pageSize()"
+  [pageIndex]="page() - 1"
+  [pageSizeOptions]="[10, 20, 50]"
+  (page)="onPage($event)"
+/>
